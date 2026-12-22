@@ -6,6 +6,9 @@
 
 const APIMART_BASE = "https://api.apimart.ai";
 const MODEL = "gemini-3.1-flash-image-preview";
+// Used only when MODEL is unavailable (retired, overloaded, timed out) — never to retry a policy refusal.
+const FALLBACK_MODEL = "gemini-nano-banana-3";
+const FIRST_TRY_TIMEOUT_MS = 60_000;
 const POLL_INTERVAL_MS = 3000;
 const MAX_POLL_ATTEMPTS = 80; // 80 * 3s = 4 min max
 
@@ -30,9 +33,9 @@ interface PollResult {
   error?: string;
 }
 
-async function submitTask(params: ApimartSubmitParams): Promise<string> {
+async function submitTask(params: ApimartSubmitParams, model: string): Promise<string> {
   const body: Record<string, unknown> = {
-    model: MODEL,
+    model,
     prompt: params.prompt,
     size: params.size || "3:4",
     resolution: params.resolution || "2K",
@@ -109,10 +112,25 @@ function sleep(ms: number): Promise<void> {
 export async function generateImages(
   params: ApimartSubmitParams
 ): Promise<string[]> {
-  const taskId = await submitTask(params);
-  console.log(`[APIMart] Submitted task: ${taskId}`);
+  try {
+    return await generateWithModel(params, MODEL, FIRST_TRY_TIMEOUT_MS);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/prohibit|policy|safety|moderation|sensitive|nsfw/i.test(message)) throw error;
+    console.error(`[APIMart] ${MODEL} unavailable, using ${FALLBACK_MODEL}:`, message);
+    return generateWithModel(params, FALLBACK_MODEL, MAX_POLL_ATTEMPTS * POLL_INTERVAL_MS);
+  }
+}
 
-  for (let i = 0; i < MAX_POLL_ATTEMPTS; i++) {
+async function generateWithModel(
+  params: ApimartSubmitParams,
+  model: string,
+  timeoutMs: number
+): Promise<string[]> {
+  const taskId = await submitTask(params, model);
+  console.log(`[APIMart] Submitted task: ${taskId} (${model})`);
+
+  for (let i = 0; i < Math.ceil(timeoutMs / POLL_INTERVAL_MS); i++) {
     await sleep(POLL_INTERVAL_MS);
     const result = await pollTask(taskId);
     console.log(`[APIMart] Poll ${i + 1}/${MAX_POLL_ATTEMPTS}: ${result.status}`);
@@ -134,11 +152,11 @@ export async function generateImages(
     }
 
     if (result.status === "failed") {
-      throw new Error(`APIMart task failed: ${result.error ?? "unknown"}`);
+      throw new Error(`APIMart task failed: ${JSON.stringify(result.error ?? "unknown")}`);
     }
   }
 
   throw new Error(
-    `APIMart task timed out after ${(MAX_POLL_ATTEMPTS * POLL_INTERVAL_MS) / 1000}s`
+    `APIMart task timed out after ${timeoutMs / 1000}s`
   );
 }
