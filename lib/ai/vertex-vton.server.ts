@@ -1,6 +1,6 @@
 /**
  * VUAL Fitting — Virtual Try-On Engine
- * Backed by APIMart (gemini-3.1-flash-image-preview via nano-banana-2)
+ * Backed by APIMart (gemini-nano-banana-3)
  * Supports coordinate try-on: multiple garments in a single generation
  */
 

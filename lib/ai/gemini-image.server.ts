@@ -1,6 +1,6 @@
 /**
  * VUAL Studio — Image Generation Engine
- * Backed by APIMart (gemini-3.1-flash-image-preview via nano-banana-2)
+ * Backed by APIMart (gemini-nano-banana-3)
  */
 
 import { generateImages } from "./apimart-client.server";

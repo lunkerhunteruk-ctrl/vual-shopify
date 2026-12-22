@@ -1,13 +1,13 @@
 /**
- * APIMart API client — Gemini-3.1-Flash-Image-preview (nano-banana-2)
+ * APIMart API client — Nano Banana 3 (official), Nano Banana 2 when it is unavailable
  * Endpoint: https://api.apimart.ai/v1/images/generations
  * Pattern: POST → task_id → poll until completed
  */
 
 const APIMART_BASE = "https://api.apimart.ai";
-const MODEL = "gemini-3.1-flash-image-preview";
+const MODEL = "gemini-nano-banana-3";
 // Used only when MODEL is unavailable (retired, overloaded, timed out) — never to retry a policy refusal.
-const FALLBACK_MODEL = "gemini-nano-banana-3";
+const FALLBACK_MODEL = "gemini-3.1-flash-image-preview";
 const FIRST_TRY_TIMEOUT_MS = 60_000;
 const POLL_INTERVAL_MS = 3000;
 const MAX_POLL_ATTEMPTS = 80; // 80 * 3s = 4 min max
