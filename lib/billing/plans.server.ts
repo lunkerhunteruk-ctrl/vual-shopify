@@ -6,7 +6,7 @@
  *   Virtual Try-On    = 1 pt
  *
  * Pricing (USD-based, Shopify Billing API):
- *   Free Trial: 15 pt one-time   (5 Studio / 15 VTON)
+ *   Free Trial: 12 pt one-time   (4 Studio / 12 VTON)
  *   Starter:    $29/mo → 150 pt  (50 Studio / 150 VTON)
  *   Growth:     $79/mo → 600 pt  (200 Studio / 600 VTON)
  *   Pro:        $299/mo → 3,000 pt (1,000 Studio / 3,000 VTON)
@@ -40,11 +40,11 @@ export const BILLING_PLANS: Record<string, BillingPlan> = {
     priceUsd: 0,
     monthlyCredits: 0,
     overageUsd: 0,
-    oneTimeCredits: 15,
+    oneTimeCredits: 12,
     isFree: true,
     shopifyPlanName: "VUAL Free Trial",
     features: [
-      "15 points (5 Studio or 15 Try-Ons)",
+      "12 points (4 Studio or 12 Try-Ons)",
       "AI copywriting",
       "Save to products",
       "Create collections",
